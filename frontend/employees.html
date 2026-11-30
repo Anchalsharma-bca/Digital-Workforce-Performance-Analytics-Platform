@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .employee-form {
+            max-width: 700px;
+            margin: 25px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(30, 40, 70, 0.06);
+        }
+
+        .employee-form h2 {
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5d9e4;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .submit-btn {
+            margin-top: 22px;
+            padding: 12px 22px;
+            background: #4059a8;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .result-message {
+            margin-top: 15px;
+        }
+
+        .employee-list {
+            max-width: 900px;
+            margin: 25px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 14px;
+            overflow-x: auto;
+        }
+
+        .employee-list table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+
+        .employee-list th,
+        .employee-list td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e8ef;
+            text-align: left;
+        }
+
+        .employee-list th {
+            background: #f4f6fb;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>WorkForce</h2>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="employees.html" class="active">Employees</a>
+        </nav>
+    </div>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Employee Management</h1>
+                <p>Add employees and view saved records</p>
+            </div>
+        </header>
+
+        <section class="employee-form">
+            <h2>Add New Employee</h2>
+
+            <form id="employeeForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input id="name" name="name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input id="email" name="email" type="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="department">Department</label>
+                        <input id="department" name="department" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="role">Job Role</label>
+                        <input id="role" name="role" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="performanceScore">Performance Score (0–100)</label>
+                        <input id="performanceScore" name="performanceScore"
+                               type="number" min="0" max="100" value="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productivity">Productivity (0–100)</label>
+                        <input id="productivity" name="productivity"
+                               type="number" min="0" max="100" value="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="attendanceRate">Attendance Rate (0–100)</label>
+                        <input id="attendanceRate" name="attendanceRate"
+                               type="number" min="0" max="100" value="0" required>
+                    </div>
+                </div>
+
+                <button class="submit-btn" type="submit" id="submitBtn">
+                    Save Employee
+                </button>
+
+                <p class="result-message" id="resultMessage" role="status"></p>
+            </form>
+        </section>
+
+        <section class="employee-list">
+            <h2>Saved Employees</h2>
+            <div style="margin: 20px 0;">
+    <input
+        type="text"
+        id="employeeSearch"
+        placeholder="Search by name, email or department..."
+        style="width: 100%; max-width: 400px; padding: 12px; border: 1px solid #ccc; border-radius: 6px;"
+    >
+</div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Performance</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeTableBody">
+                    <tr>
+                        <td colspan="5">Loading employees...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+<script>
+    const API_URL = "http://localhost:5000/api/employees";
+    const adminToken = sessionStorage.getItem("adminToken");
+
+    // Require admin login before opening this page
+    if (!adminToken) {
+        window.location.replace("admin-login.html");
+    }
+
+    const form = document.getElementById("employeeForm");
+    const resultMessage = document.getElementById("resultMessage");
+    const submitBtn = document.getElementById("submitBtn");
+    const tableBody = document.getElementById("employeeTableBody");
+    const searchInput = document.getElementById("employeeSearch");
+
+    let allEmployees = [];
+
+    // Common API helper: sends the admin token with every request
+    async function apiRequest(url, options = {}) {
+        const headers = {
+            ...(options.body ? { "Content-Type": "application/json" } : {}),
+            ...options.headers,
+            "Authorization": `Bearer ${adminToken}`
+        };
+
+        const response = await fetch(url, {
+            ...options,
+            headers
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (response.status === 401 || response.status === 403) {
+            sessionStorage.removeItem("adminToken");
+            sessionStorage.removeItem("adminName");
+            window.location.replace("admin-login.html");
+            throw new Error("Session expired. Please log in again.");
+        }
+
+        if (!response.ok) {
+            throw new Error(data.message || "Request failed.");
+        }
+
+        return data;
+    }
+
+    // Display employees in the table
+    function displayEmployees(employees) {
+        tableBody.replaceChildren();
+
+        if (employees.length === 0) {
+            const row = tableBody.insertRow();
+            const cell = row.insertCell();
+            cell.colSpan = 5;
+            cell.textContent = allEmployees.length === 0
+                ? "No employees added yet."
+                : "No matching employees found.";
+            return;
+        }
+
+        employees.forEach(employee => {
+            const row = tableBody.insertRow();
+
+            [
+                employee.name,
+                employee.email,
+                employee.department,
+                employee.performanceScore + "%"
+            ].forEach(value => {
+                const cell = row.insertCell();
+                cell.textContent = value;
+            });
+
+            const actionCell = row.insertCell();
+
+            // Delete button
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.style.backgroundColor = "#dc3545";
+            deleteButton.style.color = "white";
+            deleteButton.style.border = "none";
+            deleteButton.style.padding = "8px 12px";
+            deleteButton.style.borderRadius = "5px";
+            deleteButton.style.cursor = "pointer";
+
+            deleteButton.addEventListener("click", async () => {
+                if (!confirm(
+                    "Are you sure you want to delete " + employee.name + "?"
+                )) {
+                    return;
+                }
+
+                deleteButton.disabled = true;
+
+                try {
+                    await apiRequest(
+                        `${API_URL}/${employee._id}`,
+                        { method: "DELETE" }
+                    );
+
+                    alert("Employee deleted successfully!");
+                    await loadEmployees();
+                } catch (error) {
+                    alert(error.message);
+                    deleteButton.disabled = false;
+                }
+            });
+
+            actionCell.appendChild(deleteButton);
+
+            // Edit button
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+            editButton.style.backgroundColor = "#2563eb";
+            editButton.style.color = "white";
+            editButton.style.border = "none";
+            editButton.style.padding = "8px 12px";
+            editButton.style.borderRadius = "5px";
+            editButton.style.cursor = "pointer";
+            editButton.style.marginLeft = "6px";
+
+            editButton.addEventListener("click", async () => {
+                const newName = prompt(
+                    "Enter employee name:", employee.name
+                );
+                if (newName === null) return;
+
+                const newEmail = prompt(
+                    "Enter employee email:", employee.email
+                );
+                if (newEmail === null) return;
+
+                const newDepartment = prompt(
+                    "Enter department:", employee.department
+                );
+                if (newDepartment === null) return;
+
+                const newRole = prompt(
+                    "Enter employee role:", employee.role
+                );
+                if (newRole === null) return;
+
+                const newPerformance = prompt(
+                    "Enter performance score (0-100):",
+                    employee.performanceScore
+                );
+                if (newPerformance === null) return;
+
+                const newProductivity = prompt(
+                    "Enter productivity (0-100):",
+                    employee.productivity
+                );
+                if (newProductivity === null) return;
+
+                const newAttendance = prompt(
+                    "Enter attendance rate (0-100):",
+                    employee.attendanceRate
+                );
+                if (newAttendance === null) return;
+
+                const updatedEmployee = {
+                    name: newName.trim(),
+                    email: newEmail.trim(),
+                    department: newDepartment.trim(),
+                    role: newRole.trim(),
+                    performanceScore: Number(newPerformance),
+                    productivity: Number(newProductivity),
+                    attendanceRate: Number(newAttendance)
+                };
+
+                if (
+                    !updatedEmployee.name ||
+                    !updatedEmployee.email ||
+                    !updatedEmployee.department ||
+                    !updatedEmployee.role ||
+                    !Number.isFinite(updatedEmployee.performanceScore) ||
+                    !Number.isFinite(updatedEmployee.productivity) ||
+                    !Number.isFinite(updatedEmployee.attendanceRate) ||
+                    updatedEmployee.performanceScore < 0 ||
+                    updatedEmployee.performanceScore > 100 ||
+                    updatedEmployee.productivity < 0 ||
+                    updatedEmployee.productivity > 100 ||
+                    updatedEmployee.attendanceRate < 0 ||
+                    updatedEmployee.attendanceRate > 100
+                ) {
+                    alert(
+                        "Please enter valid details. Scores must be between 0 and 100."
+                    );
+                    return;
+                }
+
+                editButton.disabled = true;
+
+                try {
+                    await apiRequest(
+                        `${API_URL}/${employee._id}`,
+                        {
+                            method: "PUT",
+                            body: JSON.stringify(updatedEmployee)
+                        }
+                    );
+
+                    alert("Employee updated successfully!");
+                    await loadEmployees();
+                } catch (error) {
+                    alert("Update failed: " + error.message);
+                } finally {
+                    editButton.disabled = false;
+                }
+            });
+
+            actionCell.appendChild(editButton);
+        });
+    }
+
+    // Load employees from the backend
+    async function loadEmployees() {
+        try {
+            allEmployees = await apiRequest(API_URL);
+            displayEmployees(allEmployees);
+        } catch (error) {
+            if (!sessionStorage.getItem("adminToken")) return;
+
+            tableBody.replaceChildren();
+            const row = tableBody.insertRow();
+            const cell = row.insertCell();
+            cell.colSpan = 5;
+            cell.textContent = error.message;
+        }
+    }
+
+    // Search employees by name, email or department
+    searchInput.addEventListener("input", () => {
+        const searchText = searchInput.value.trim().toLowerCase();
+
+        const filteredEmployees = allEmployees.filter(employee =>
+            (employee.name || "").toLowerCase().includes(searchText) ||
+            (employee.email || "").toLowerCase().includes(searchText) ||
+            (employee.department || "").toLowerCase().includes(searchText)
+        );
+
+        displayEmployees(filteredEmployees);
+    });
+
+    // Add a new employee
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        submitBtn.disabled = true;
+        resultMessage.textContent = "Saving employee...";
+        resultMessage.style.color = "#333";
+
+        const employee = {
+            name: form.elements["name"].value.trim(),
+            email: form.elements["email"].value.trim(),
+            department: form.elements["department"].value.trim(),
+            role: form.elements["role"].value.trim(),
+            performanceScore: Number(
+                form.elements["performanceScore"].value
+            ),
+            productivity: Number(
+                form.elements["productivity"].value
+            ),
+            attendanceRate: Number(
+                form.elements["attendanceRate"].value
+            )
+        };
+
+        try {
+            await apiRequest(API_URL, {
+                method: "POST",
+                body: JSON.stringify(employee)
+            });
+
+            resultMessage.textContent = "Employee saved successfully!";
+            resultMessage.style.color = "green";
+
+            form.reset();
+            form.elements["performanceScore"].value = 0;
+            form.elements["productivity"].value = 0;
+            form.elements["attendanceRate"].value = 0;
+
+            await loadEmployees();
+        } catch (error) {
+            resultMessage.textContent = error.message;
+            resultMessage.style.color = "red";
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
+
+    // Load employees when the page opens
+    if (adminToken) {
+        loadEmployees();
+    }
+</script>
+
+</body>
+</html>

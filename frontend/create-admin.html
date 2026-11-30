@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Admin Account</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 340px;
+            box-shadow: 0 4px 15px #00000018;
+        }
+
+        h2 {
+            text-align: center;
+            color: #1e293b;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            box-sizing: border-box;
+            border-radius: 6px;
+        }
+
+        input {
+            border: 1px solid #cbd5e1;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        #message {
+            margin-top: 15px;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Create Admin</h2>
+
+        <form id="adminForm">
+            <input type="text" id="name" placeholder="Admin Name" required>
+            <input type="email" id="email" placeholder="Admin Email" required>
+            <input type="password" id="password"
+                   placeholder="Password (minimum 8 characters)"
+                   minlength="8" required>
+            <button type="submit">Create Admin Account</button>
+        </form>
+
+        <p id="message"></p>
+    </div>
+
+    <script>
+        document.getElementById("adminForm").addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const message = document.getElementById("message");
+            message.textContent = "Creating account...";
+
+            try {
+                const response = await fetch("http://localhost:5000/api/admin/register", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: document.getElementById("name").value.trim(),
+                        email: document.getElementById("email").value.trim(),
+                        password: document.getElementById("password").value
+                    })
+                });
+
+                const data = await response.json();
+                message.textContent = data.message || "Request completed.";
+
+                if (response.ok) {
+                    document.getElementById("adminForm").reset();
+                }
+            } catch (error) {
+                message.textContent =
+                    "Could not connect to backend. Check whether the server is running.";
+            }
+        });
+    </script>
+</body>
+</html>

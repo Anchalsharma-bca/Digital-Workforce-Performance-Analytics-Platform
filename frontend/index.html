@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Workforce Performance Analytics</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>WorkForce</h2>
+        <nav>
+    <a href="index.html" class="active">Dashboard</a>
+    <a href="analytics.html">Performance</a>
+    <a href="attendance.html">Attendance</a>
+    <a href="reports.html">Productivity</a>
+</nav>
+    </div>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Workforce Dashboard</h1>
+                <p>Monitor employee performance and productivity</p>
+            </div>
+            <span class="admin-badge">Admin</span>
+        </header>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <p>Total Employees</p>
+                <h2 id="totalEmployees">--</h2>
+                <span>Employees in the workforce</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Average Performance</p>
+                <h2 id="averagePerformance">--</h2>
+                <span>Overall performance score</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Productivity</p>
+                <h2 id="productivity">--</h2>
+                <span>Workforce productivity score</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Attendance Rate</p>
+                <h2 id="attendanceRate">--</h2>
+                <span>Overall attendance rate</span>
+            </div>
+        </section>
+
+        <section class="charts-grid">
+            <div class="chart-card" id="performance">
+                <h3>Performance Overview</h3>
+                <canvas id="performanceChart"></canvas>
+            </div>
+
+            <div class="chart-card" id="attendance">
+                <h3>Workforce Analytics</h3>
+                <canvas id="workforceChart"></canvas>
+            </div>
+        </section>
+
+        <section class="status-message" id="connectionStatus">
+            Connecting to backend...
+        </section>
+
+        <footer>
+            Digital Workforce Performance Analytics Platform
+        </footer>
+        <section class="department-section">
+    <h2>Department-wise Analytics</h2>
+    <p>Employee count and average performance by department.</p>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Department</th>
+                    <th>Total Employees</th>
+                    <th>Avg. Performance</th>
+                    <th>Avg. Productivity</th>
+                    <th>Avg. Attendance</th>
+                </tr>
+            </thead>
+            <tbody id="departmentTableBody">
+                <tr>
+                    <td colspan="5">Loading department analytics...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

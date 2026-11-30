@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance | Digital Workforce</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="performance">
+
+    <div class="sidebar">
+        <h2>WorkForce</h2>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="analytics.html" class="active">Performance</a>
+            <a href="attendance.html">Attendance</a>
+            <a href="reports.html">Productivity</a>
+        </nav>
+    </div>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1 id="pageTitle">Employee Performance</h1>
+                <p id="pageSubtitle">Monitor employee performance scores</p>
+            </div>
+            <span class="admin-badge">Admin</span>
+        </header>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <p>Total Employees</p>
+                <h2 id="totalCount">--</h2>
+                <span>Registered employees</span>
+            </div>
+        </section>
+
+        <section class="department-section">
+            <h2>Performance Records</h2>
+            <p>Employee-wise performance scores.</p>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Employee Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Performance Score</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsBody">
+                        <tr><td colspan="5">Loading records...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="status-message" id="pageStatus">
+            Connecting to backend...
+        </section>
+    </main>
+
+    <script src="records.js"></script>
+</body>
+</html>

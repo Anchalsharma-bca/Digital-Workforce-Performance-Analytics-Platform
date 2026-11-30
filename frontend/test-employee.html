@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Employee API</title>
+</head>
+<body>
+    <h1>Add Test Employee</h1>
+
+    <button id="addEmployeeBtn">Add Employee</button>
+
+    <p id="result"></p>
+
+    <script>
+        document.getElementById("addEmployeeBtn").addEventListener("click", async () => {
+            const result = document.getElementById("result");
+            const button = document.getElementById("addEmployeeBtn");
+
+            button.disabled = true;
+            result.textContent = "Saving employee...";
+
+            try {
+                const response = await fetch("http://localhost:5000/api/employees", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: "Rahul Sharma",
+                        email: "rahul.test@example.com",
+                        department: "IT",
+                        role: "Software Developer",
+                        performanceScore: 85,
+                        productivity: 90,
+                        attendanceRate: 95
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Employee could not be saved.");
+                }
+
+                result.textContent = "Success! Employee saved: " + data.employee.name;
+            } catch (error) {
+                result.textContent = "Error: " + error.message;
+            } finally {
+                button.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
