@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5000/api/dashboard";
+const API_URL = "https://digital-workforce-performance-analytics.onrender.com/api/dashboard";
 const adminToken = sessionStorage.getItem("adminToken");
 
 if (!adminToken) {
